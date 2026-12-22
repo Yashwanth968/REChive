@@ -1,0 +1,5 @@
+/target/
+/proof-data/
+/uploads/
+*.mv.db
+*.trace.db

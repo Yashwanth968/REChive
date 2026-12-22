@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My timeline · REChive</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: sidebar('timeline')}"></aside>
+    <main class="main-content">
+        <header th:replace="~{fragments :: topbar(${student}, 'THE YEARS THAT SHAPED YOU', 'Your timeline.', 'A life in moments, one year at a time.')}"></header>
+        <div class="content-wrap">
+            <section class="year-toolbar">
+                <div><div class="eyebrow">YOUR COLLEGE STORY</div><h2 th:text="${selectedYear}">2026</h2></div>
+                <form th:action="@{/timeline}" method="get" class="year-picker">
+                    <label for="year">Jump to a year</label>
+                    <select name="year" id="year" data-autosubmit>
+                        <option th:each="year : ${years}" th:value="${year}" th:text="${year}" th:selected="${year == selectedYear}">2026</option>
+                    </select>
+                </form>
+            </section>
+            <section class="year-summary">
+                <div class="summary-stat"><strong th:text="${data.recordCount()}">0</strong><span>moments saved</span></div>
+                <div class="summary-stat"><strong th:text="${data.skillStrengths().size()}">0</strong><span>skills in action</span></div>
+                <div class="summary-stat"><strong th:text="${data.evidenceCount()}">0</strong><span>pieces of proof</span></div>
+                <a class="button button-outline button-small" th:href="@{/entries/new}">＋ Add to this year</a>
+            </section>
+            <section class="year-recap" th:if="${!data.records().isEmpty()}">
+                <span class="recap-mark">✳</span>
+                <div class="recap-copy">
+                    <div class="eyebrow">YOUR YEAR, IN A FEW LINES</div>
+                    <p th:text="|In ${selectedYear}, you saved ${data.recordCount()} moments and demonstrated ${data.skillStrengths().size()} skills. You kept ${data.evidenceCount()} pieces of evidence close.|"></p>
+                    <div class="tag-row" th:if="${!data.allSkills().isEmpty()}">
+                        <span class="skill-tag" th:each="skill : ${data.allSkills()}" th:text="${skill}">Java</span>
+                    </div>
+                </div>
+                <a class="recap-link" th:href="@{/growth}">See your full journey <span>→</span></a>
+            </section>
+            <section class="panel year-story-panel">
+                <div class="panel-heading">
+                    <div><div class="eyebrow">EVERYTHING YOU DID</div><h2 th:text="|Your ${selectedYear} story|">Your story</h2></div>
+                    <span class="heading-spark">✳</span>
+                </div>
+                <div class="empty-state" th:if="${data.records().isEmpty()}">
+                    <span class="empty-illustration">◷</span><h3>This chapter is still blank.</h3>
+                    <p>When something worth remembering happens, save it here.</p>
+                    <a class="button button-primary button-small" th:href="@{/entries/new}">Save a moment</a>
+                </div>
+                <div class="year-timeline" th:if="${!data.records().isEmpty()}">
+                    <article class="timeline-item" th:each="record : ${data.records()}">
+                        <time class="date-rail">
+                            <strong th:text="${#temporals.format(record.eventDate(), 'dd')}">02</strong>
+                            <span th:text="${#temporals.format(record.eventDate(), 'MMM')}">AUG</span>
+                        </time>
+                        <span class="timeline-dot"></span>
+                        <div class="timeline-entry">
+                            <div class="timeline-meta"><span class="category-pill" th:text="${record.categoryLabel()}">Project</span>
+                                <span th:if="${record.location()}" th:text="${record.location()}">Chennai</span></div>
+                            <h3 th:text="${record.title()}">Record title</h3>
+                            <p class="timeline-description" th:if="${record.role()}" th:text="${record.role()}">Developer</p>
+                            <p class="timeline-description" th:if="${record.description()}" th:text="${record.description()}"></p>
+                            <div class="outcome-note" th:if="${record.outcome()}"><span>↳</span><span th:text="${record.outcome()}"></span></div>
+                            <div class="tag-row" th:if="${!record.skills().isEmpty()}">
+                                <span class="skill-tag" th:each="skill : ${record.skills()}" th:text="${skill}">Skill</span>
+                            </div>
+                            <div class="evidence-row" th:if="${!record.evidence().isEmpty()}">
+                                <a class="evidence-link" th:each="file : ${record.evidence()}" th:href="@{/evidence/{id}(id=${file.id()})}">
+                                    <span>↧</span><span th:text="${file.originalName()}">proof.pdf</span><small th:text="${file.formattedSize()}">120 KB</small>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+            <footer class="page-footer">Made for the work you're proud of. <span>RECHIVE · YOUR GROWTH VAULT</span></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>

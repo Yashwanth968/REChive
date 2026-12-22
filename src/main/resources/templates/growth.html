@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Journey replay · REChive</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: sidebar('growth')}"></aside>
+    <main class="main-content">
+        <header th:replace="~{fragments :: topbar(${student}, 'LOOK HOW FAR YOU CAME', 'Your journey, so far.', 'Every chapter counts—even the ones that felt small.')}"></header>
+        <div class="content-wrap">
+            <section class="replay-intro">
+                <div class="replay-intro-copy">
+                    <div class="eyebrow eyebrow-light">A REPLAY, BUILT FROM YOUR MOMENTS</div>
+                    <h2>Your story isn't a straight line.<br><em>It's yours.</em></h2>
+                    <p>Move through the years you've recorded. See what you made, what you learned, and which skills first found their way into your work.</p>
+                </div>
+                <div class="replay-total"><strong th:text="${replay.totalMoments()}">0</strong><span>moments<br>remembered</span></div>
+            </section>
+            <section class="replay-summary">
+                <div><strong th:text="${replay.yearCount()}">0</strong><span>years with stories</span></div>
+                <div><strong th:text="${replay.totalSkills()}">0</strong><span>skills demonstrated</span></div>
+                <a class="button button-outline button-small" th:href="@{/timeline}">Browse my timeline <span>→</span></a>
+            </section>
+            <section class="panel replay-panel">
+                <div class="panel-heading">
+                    <div><div class="eyebrow">CHAPTERS OF YOUR COLLEGE STORY</div><h2>The years you made your own</h2></div>
+                    <span class="heading-spark">✳</span>
+                </div>
+                <div class="empty-state" th:if="${replay.years().isEmpty()}">
+                    <span class="empty-illustration">↗</span><h3>Every journey starts with one thing.</h3>
+                    <p>Save a project, a workshop, or a win. Your first chapter will appear here.</p>
+                    <a class="button button-primary button-small" th:href="@{/entries/new}">Add your first moment</a>
+                </div>
+                <div class="replay-years" th:if="${!replay.years().isEmpty()}">
+                    <article class="replay-year" th:each="chapter, iter : ${replay.years()}">
+                        <div class="chapter-rail">
+                            <span class="chapter-node" th:text="${iter.count}">1</span>
+                            <span class="chapter-line" th:if="${!iter.last}"></span>
+                        </div>
+                        <div class="chapter-card">
+                            <div class="chapter-head">
+                                <div><div class="eyebrow" th:text="|CHAPTER ${iter.count}|">CHAPTER 1</div>
+                                    <h3 th:text="${chapter.year()}">2024</h3></div>
+                                <span class="chapter-moments" th:text="|${chapter.moments()} moments|">0 moments</span>
+                            </div>
+                            <p class="chapter-summary">
+                                <span th:text="|You saved ${chapter.moments()} moments, built ${chapter.projects()} projects, and kept ${chapter.evidenceFiles()} pieces of evidence.|"></span>
+                            </p>
+                            <div class="chapter-highlights" th:if="${!chapter.highlights().isEmpty()}">
+                                <span class="chapter-label">MEMORABLE MOMENTS</span>
+                                <span class="highlight-name" th:each="highlight : ${chapter.highlights()}" th:text="${highlight}">Project title</span>
+                            </div>
+                            <div class="chapter-skills" th:if="${!chapter.skills().isEmpty()}">
+                                <div class="chapter-label">SKILLS IN YOUR WORK</div>
+                                <div class="tag-row"><span class="skill-tag" th:each="skill : ${chapter.skills()}" th:text="${skill}">Java</span></div>
+                            </div>
+                            <div class="new-skills" th:if="${!chapter.newSkills().isEmpty()}">
+                                <span>✦</span><span>First appeared in your work:</span>
+                                <strong th:each="skill : ${chapter.newSkills()}" th:text="${skill}">Java</strong>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+            <footer class="page-footer">Made for the work you're proud of. <span>RECHIVE · YOUR GROWTH VAULT</span></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="sidebar" th:fragment="sidebar(active)">
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark">R</span>
+        <span>REChive<small>YOUR GROWTH VAULT</small></span>
+    </a>
+
+    <div class="nav-label">YOUR SPACE</div>
+    <nav class="side-nav" aria-label="Main navigation">
+        <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'active' : ''">
+            <span class="nav-icon">⌂</span> Overview
+        </a>
+        <a th:href="@{/timeline}" th:classappend="${active == 'timeline'} ? 'active' : ''">
+            <span class="nav-icon">◷</span> My timeline
+        </a>
+        <a th:href="@{/insights}" th:classappend="${active == 'insights'} ? 'active' : ''">
+            <span class="nav-icon">⌁</span> Proof insights
+        </a>
+        <a th:href="@{/growth}" th:classappend="${active == 'growth'} ? 'active' : ''">
+            <span class="nav-icon">↗</span> Journey replay
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="private-note"><span>◈</span><div><strong>Just for you</strong><small>Your vault is private to your account.</small></div></div>
+        <form th:action="@{/logout}" method="post">
+            <button class="logout-button" type="submit"><span class="nav-icon">↗</span> Sign out</button>
+        </form>
+    </div>
+</aside>
+
+<header class="topbar" th:fragment="topbar(student, eyebrow, title, subtitle)">
+    <div class="topbar-copy">
+        <div class="eyebrow" th:text="${eyebrow}">YOUR STORY, IN THE MAKING</div>
+        <h1 th:text="${title}">Your proof, in one place.</h1>
+        <p th:text="${subtitle}">A little progress, remembered.</p>
+    </div>
+    <div class="topbar-actions">
+        <span class="avatar" th:text="${#strings.substring(student.displayName, 0, 1).toUpperCase()}">S</span>
+        <span class="topbar-name" th:text="${student.displayName}">Student</span>
+        <a class="profile-action" th:href="@{/profile}">Edit profile</a>
+        <a class="button button-primary button-small" th:href="@{/entries/new}"><span>＋</span> Add proof</a>
+    </div>
+</header>
+</body>
+</html>

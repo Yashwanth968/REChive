@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add a moment · REChive</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: sidebar('')}"></aside>
+    <main class="main-content">
+        <header th:replace="~{fragments :: topbar(${student}, 'KEEP THE PROOF', 'Save a moment.', 'The details that future-you will be glad you kept.')}"></header>
+        <div class="content-wrap form-page-wrap">
+            <a class="back-link" th:href="@{/}">← Back to your vault</a>
+            <div class="form-card">
+                <div class="form-card-heading">
+                    <span class="form-icon">✳</span>
+                    <div><div class="eyebrow">A MOMENT WORTH REMEMBERING</div><h2>What did you do?</h2>
+                        <p>Capture the details now. Attach the proof while it's close.</p></div>
+                </div>
+                <div class="notice notice-error" th:if="${entryError}" th:text="${entryError}"></div>
+                <form th:action="@{/entries}" th:object="${entry}" method="post" enctype="multipart/form-data" class="entry-form">
+                    <div class="form-grid">
+                        <div class="field field-span">
+                            <label for="title">Give this moment a name <span class="required">*</span></label>
+                            <input id="title" th:field="*{title}" maxlength="120" required placeholder="e.g. Built a campus events app">
+                        </div>
+                        <div class="field">
+                            <label for="category">What kind of moment? <span class="required">*</span></label>
+                            <select id="category" th:field="*{category}" required>
+                                <option value="">Choose a category</option>
+                                <option th:each="category : ${categories}" th:value="${category}" th:text="${category.label}">Project</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="eventDate">When did it happen? <span class="required">*</span></label>
+                            <input id="eventDate" th:field="*{eventDate}" type="date" th:max="${today}" required>
+                        </div>
+                        <div class="field">
+                            <label for="location">Where?</label>
+                            <input id="location" th:field="*{location}" maxlength="120" placeholder="College, company, or online">
+                        </div>
+                        <div class="field">
+                            <label for="role">What was your role?</label>
+                            <input id="role" th:field="*{role}" maxlength="100" placeholder="e.g. Backend developer">
+                        </div>
+                        <div class="field field-span">
+                            <label for="description">What did you do?</label>
+                            <textarea id="description" th:field="*{description}" maxlength="2000" rows="4" placeholder="The part you played, what you learned, what made it yours..."></textarea>
+                        </div>
+                        <div class="field">
+                            <label for="skillsCsv">Skills you used</label>
+                            <input id="skillsCsv" th:field="*{skillsCsv}" maxlength="800" placeholder="Java, SQL, teamwork">
+                            <small class="field-hint">Separate each skill with a comma.</small>
+                        </div>
+                        <div class="field">
+                            <label for="outcome">How did it turn out?</label>
+                            <input id="outcome" th:field="*{outcome}" maxlength="240" placeholder="e.g. Finalist · 8.6 CGPA · Shipped">
+                        </div>
+                        <div class="field field-span">
+                            <label for="evidenceFiles">Attach your evidence <span class="label-hint">Up to 10 MB each</span></label>
+                            <label class="upload-zone" for="evidenceFiles">
+                                <span class="upload-icon">↑</span>
+                                <strong>Choose files to keep with this moment</strong>
+                                <span>PDFs, images, documents, or slides · up to 25 MB total</span>
+                                <input id="evidenceFiles" th:field="*{evidenceFiles}" type="file" multiple
+                                       accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.doc,.docx,.ppt,.pptx">
+                                <span class="file-selection" data-file-label>No files selected</span>
+                            </label>
+                            <small class="field-hint">For internships, attach an offer letter, certificate, or work sample. Files stay private to your account.</small>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <a class="button button-quiet" th:href="@{/}">Cancel</a>
+                        <button class="button button-primary" type="submit">Save this moment <span>→</span></button>
+                    </div>
+                </form>
+            </div>
+            <footer class="page-footer">Made for the work you're proud of. <span>RECHIVE · YOUR GROWTH VAULT</span></footer>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

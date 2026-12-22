@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your growth vault · REChive</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: sidebar('dashboard')}"></aside>
+    <main class="main-content">
+        <header th:replace="~{fragments :: topbar(${student}, 'YOUR STORY, IN THE MAKING', 'Your proof, in one place.', 'A little progress, remembered.')}"></header>
+        <div class="content-wrap">
+            <div class="notice notice-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+            <section class="welcome-panel">
+                <div class="welcome-copy">
+                    <div class="eyebrow eyebrow-light">A NOTE TO YOUR FUTURE SELF</div>
+                    <h2>Look how much<br>you've <em>already done.</em></h2>
+                    <p>Every project, new skill, and brave first is part of a bigger story. Keep the proof close.</p>
+                    <a class="button button-white" th:href="@{/entries/new}">Add your latest win <span>→</span></a>
+                    <a class="journey-link" th:href="@{/growth}"><span>▶</span> Play my journey</a>
+                </div>
+                <div class="welcome-art" aria-hidden="true">
+                    <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
+                    <span class="art-star star-one">✳</span><span class="art-star star-two">✦</span>
+                    <span class="art-core">R</span><span class="art-caption">YOU, IN<br>PROGRESS</span>
+                </div>
+            </section>
+
+            <section class="stats-grid" aria-label="Vault at a glance">
+                <a class="stat-card stat-card-link" th:href="@{/records}">
+                    <span class="stat-icon icon-peach">◷</span><span class="stat-label">MOMENTS SAVED</span>
+                    <strong th:text="${data.recordCount()}">0</strong><small>and counting</small>
+                </a>
+                <a class="stat-card stat-card-link" th:href="@{/records(section='skills')}">
+                    <span class="stat-icon icon-lilac">⌁</span><span class="stat-label">SKILLS IN ACTION</span>
+                    <strong th:text="${data.skillStrengths().size()}">0</strong><small>with real-world proof</small>
+                </a>
+                <a class="stat-card stat-card-link" th:href="@{/records(section='evidence')}">
+                    <span class="stat-icon icon-mint">▧</span><span class="stat-label">PIECES OF PROOF</span>
+                    <strong th:text="${data.evidenceCount()}">0</strong><small>files in your vault</small>
+                </a>
+                <a class="stat-card stat-card-link" th:href="@{/records(category='PROJECT')}">
+                    <span class="stat-icon icon-yellow">↗</span><span class="stat-label">PROJECTS BUILT</span>
+                    <strong th:text="${data.projectCount()}">0</strong><small>ideas made real</small>
+                </a>
+                <a class="stat-card stat-card-link" th:href="@{/records(category='INTERNSHIP')}">
+                    <span class="stat-icon icon-blue">↗</span><span class="stat-label">INTERNSHIPS</span>
+                    <strong th:text="${data.internshipCount()}">0</strong><small>experiences saved</small>
+                </a>
+                <a class="stat-card stat-card-link" th:href="@{/records(category='INTERNSHIP',section='evidence')}">
+                    <span class="stat-icon icon-sky">▧</span><span class="stat-label">INTERNSHIP PROOF</span>
+                    <strong th:text="${data.internshipEvidenceCount()}">0</strong><small>files attached</small>
+                </a>
+            </section>
+
+            <section class="section-grid">
+                <div class="panel timeline-panel">
+                    <div class="panel-heading">
+                        <div><div class="eyebrow">THE THINGS YOU'VE DONE</div><h2>Your recent story</h2></div>
+                        <a class="text-link" th:href="@{/timeline}">Full timeline <span>→</span></a>
+                    </div>
+                    <div class="empty-state" th:if="${data.records().isEmpty()}">
+                        <span class="empty-illustration">✳</span><h3>Your first chapter starts here.</h3>
+                        <p>Add a project, workshop, award, or any moment you want to remember.</p>
+                        <a class="button button-primary button-small" th:href="@{/entries/new}">Save your first moment</a>
+                    </div>
+                    <div class="mini-timeline" th:if="${!data.records().isEmpty()}">
+                        <article class="timeline-item" th:each="record : ${data.records().stream().limit(5).toList()}">
+                            <span class="timeline-dot"></span>
+                            <div class="timeline-entry">
+                                <div class="timeline-meta">
+                                    <span class="category-pill" th:text="${record.categoryLabel()}">Project</span>
+                                    <time th:text="${#temporals.format(record.eventDate(), 'dd MMM yyyy')}">Date</time>
+                                </div>
+                                <h3 th:text="${record.title()}">Record title</h3>
+                                <p class="timeline-description" th:if="${record.description()}" th:text="${record.description()}"></p>
+                                <div class="tag-row" th:if="${!record.skills().isEmpty()}">
+                                    <span class="skill-tag" th:each="skill : ${record.skills()}" th:text="${skill}">Skill</span>
+                                </div>
+                                <div class="evidence-row" th:if="${!record.evidence().isEmpty()}">
+                                    <a class="evidence-link" th:each="file : ${record.evidence()}"
+                                       th:href="@{/evidence/{id}(id=${file.id()})}">
+                                        <span>↧</span><span th:text="${file.originalName()}">certificate.pdf</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+                <aside class="panel insight-panel">
+                    <div class="panel-heading">
+                        <div><div class="eyebrow">YOUR SKILLS, WITH RECEIPTS</div><h2>Proof profile</h2></div>
+                        <span class="heading-spark">✳</span>
+                    </div>
+                    <p class="panel-intro">Strength comes from showing up. Here's what your saved work demonstrates.</p>
+                    <div class="empty-state compact" th:if="${data.skillStrengths().isEmpty()}">
+                        <p>Add skills to your saved moments and your proof profile will grow here.</p>
+                        <a class="text-link" th:href="@{/entries/new}">Add your first skill →</a>
+                    </div>
+                    <div class="skill-meter-list" th:if="${!data.skillStrengths().isEmpty()}">
+                        <a class="skill-meter skill-meter-link" th:each="strength : ${data.skillStrengths().stream().limit(6).toList()}"
+                           th:href="@{/records(skill=${strength.name()})}">
+                            <div class="meter-label"><strong th:text="${strength.name()}">Java</strong><span th:text="|${strength.score()}%|">76%</span></div>
+                            <div class="meter-track"><span th:style="|width: ${strength.score()}%|"></span></div>
+                            <small th:text="|${strength.records()} moments · ${strength.evidenceFiles()} files|">3 moments · 2 files</small>
+                        </a>
+                    </div>
+                    <a class="button button-outline button-wide insights-cta" th:href="@{/insights}">Explore your insights <span>→</span></a>
+                </aside>
+            </section>
+
+            <section class="career-strip">
+                <div class="career-copy">
+                    <span class="career-icon">⌖</span>
+                    <div><div class="eyebrow">A NEXT STEP, NOT A SCORECARD</div>
+                        <h2>Working toward <span th:text="${careerGap.role()}">Java Developer</span>?</h2>
+                        <p th:text="|${careerGap.strongCount()} of ${careerGap.skills().size()} role skills have strong evidence in your vault.|">Explore what you've demonstrated so far.</p>
+                    </div>
+                </div>
+                <a class="text-link" th:href="@{/insights}">See evidence gaps <span>→</span></a>
+            </section>
+            <footer class="page-footer">Made for the work you're proud of. <span>RECHIVE · YOUR GROWTH VAULT</span></footer>
+        </div>
+    </main>
+</div>
+<aside class="guardian-widget"
+       aria-label="REChive chat assistant"
+       data-vault-guardian
+       th:attr="data-moments=${data.recordCount()},data-projects=${data.projectCount()},data-internships=${data.internshipCount()},data-evidence=${data.evidenceCount()},data-internship-proof=${data.internshipEvidenceCount()}">
+    <section class="guardian-chat" data-guardian-chat aria-labelledby="guardian-title">
+        <header class="guardian-chat-header">
+            <span class="guardian-avatar" aria-hidden="true">✦</span>
+            <div class="guardian-identity">
+                <h2 id="guardian-title">Orbit · Vault Guardian</h2>
+                <span><i></i> Ready to help</span>
+            </div>
+            <button class="guardian-minimize" type="button" data-guardian-toggle aria-label="Minimize chat">−</button>
+        </header>
+        <ol class="guardian-messages" data-guardian-messages role="log" aria-live="polite" aria-relevant="additions">
+            <li class="guardian-message guardian-message-guide" data-guardian-welcome
+                th:text="|Aloha! Your vault has ${data.recordCount()} moments, ${data.projectCount()} projects, ${data.internshipCount()} internships, and ${data.evidenceCount()} proof files. Let's add some wins!|">
+                Aloha! I'm Orbit, here to help your growth story shine!
+            </li>
+        </ol>
+        <div class="guardian-quick-actions" aria-label="Quick questions">
+            <button class="guardian-chip" type="button" data-guardian-action="add">How do I add proof?</button>
+            <button class="guardian-chip" type="button" data-guardian-action="roast">Make me look cool!</button>
+        </div>
+        <form class="guardian-form" data-guardian-form>
+            <label class="guardian-sr-only" for="guardian-question">Ask Orbit</label>
+            <input id="guardian-question" name="question" type="text" maxlength="240"
+                   placeholder="Ask Orbit something…" autocomplete="off" required>
+            <button class="guardian-send" type="submit" aria-label="Send message">➤</button>
+        </form>
+        <p class="guardian-disclaimer">Quick guide · answers use your saved vault stats</p>
+    </section>
+    <button class="guardian-launcher" type="button" data-guardian-toggle aria-label="Open REChive chat">
+        <span class="guardian-avatar" aria-hidden="true">✦</span>
+        <span>Chat with Orbit</span>
+    </button>
+</aside>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in · REChive</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="auth-page">
+<main class="auth-layout">
+    <section class="auth-story">
+        <a class="brand brand-light" th:href="@{/login}">
+            <span class="brand-mark">R</span><span>REChive<small>YOUR GROWTH VAULT</small></span>
+        </a>
+        <div class="auth-story-copy">
+            <span class="eyebrow eyebrow-light">YOUR WORK DESERVES TO BE REMEMBERED</span>
+            <h1>Don't just say you did it.<br><em>Prove it.</em></h1>
+            <p>One private place for the projects, people, and small wins that make up your college story.</p>
+        </div>
+        <div class="auth-story-foot">A living record of how far you've come.</div>
+    </section>
+    <section class="auth-form-wrap">
+        <div class="auth-form">
+            <div class="mobile-brand brand">
+                <span class="brand-mark">R</span><span>REChive</span>
+            </div>
+            <div class="eyebrow">WELCOME BACK</div>
+            <h2>Your story is waiting.</h2>
+            <p class="muted">Sign in to pick up where you left off.</p>
+            <div class="notice notice-success" th:if="${param.registered}">Your vault is ready. Sign in to get started.</div>
+            <div class="notice notice-success" th:if="${param.logout}">You've been signed out.</div>
+            <div class="notice notice-error" th:if="${param.error}">That email and password didn't match. Try again.</div>
+            <form th:action="@{/login}" method="post" class="form-stack">
+                <label for="username">Email address</label>
+                <input id="username" name="username" type="email" autocomplete="email" required autofocus placeholder="you@college.edu">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Your password">
+                <button class="button button-primary button-wide" type="submit">Sign in <span>→</span></button>
+            </form>
+            <p class="auth-switch">New to REChive? <a th:href="@{/register}">Create your private vault</a></p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

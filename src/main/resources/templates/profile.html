@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit profile · REChive</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: sidebar('')}"></aside>
+    <main class="main-content">
+        <header th:replace="~{fragments :: topbar(${student}, 'YOUR ACCOUNT', 'Edit your profile.', 'Keep the name shown in your vault up to date.')}"></header>
+        <div class="content-wrap form-page-wrap">
+            <a class="back-link" th:href="@{/}">← Back to your vault</a>
+            <div class="form-card profile-card">
+                <div class="form-card-heading">
+                    <span class="form-icon">✳</span>
+                    <div>
+                        <div class="eyebrow">PROFILE DETAILS</div>
+                        <h2>Your name</h2>
+                        <p>This is the name shown in your vault. Your email stays the same for signing in.</p>
+                    </div>
+                </div>
+                <div class="notice notice-success" th:if="${profileSuccess}" th:text="${profileSuccess}"></div>
+                <form th:action="@{/profile}" th:object="${profile}" method="post" class="form-stack">
+                    <label for="displayName">Display name</label>
+                    <input id="displayName" th:field="*{displayName}" autocomplete="name" maxlength="80" required>
+                    <small class="field-error" th:errors="*{displayName}"></small>
+                    <label for="email">Sign-in email</label>
+                    <input id="email" type="email" th:value="${student.email}" readonly>
+                    <button class="button button-primary" type="submit">Save name</button>
+                </form>
+            </div>
+            <footer class="page-footer">Made for the work you're proud of. <span>RECHIVE · YOUR GROWTH VAULT</span></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>

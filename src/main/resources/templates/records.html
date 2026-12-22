@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${title} · REChive|">Saved moments · REChive</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: sidebar('timeline')}"></aside>
+    <main class="main-content">
+        <header th:replace="~{fragments :: topbar(${student}, 'YOUR PROOF, WITH THE DETAILS', ${title}, 'Browse each saved moment and open its attached files.')}"></header>
+        <div class="content-wrap">
+            <div class="record-filters" aria-label="Filter saved moments">
+                <a class="filter-chip" th:classappend="${selectedCategory == null and section == 'all' and selectedSkill == null} ? 'active'"
+                   th:href="@{/records}">All moments</a>
+                <a class="filter-chip" th:each="categoryOption : ${categories}"
+                   th:classappend="${selectedCategory == categoryOption} ? 'active'"
+                   th:href="@{/records(category=${categoryOption})}" th:text="${categoryOption.label}">Category</a>
+                <a class="filter-chip" th:classappend="${section == 'skills'} ? 'active'"
+                   th:href="@{/records(section='skills')}">With skills</a>
+                <a class="filter-chip" th:classappend="${section == 'evidence'} ? 'active'"
+                   th:href="@{/records(section='evidence')}">With files</a>
+            </div>
+            <section class="record-summary">
+                <span><strong th:text="${records.size()}">0</strong> saved moments</span>
+                <span><strong th:text="${evidenceCount}">0</strong> attached files</span>
+                <a class="button button-primary button-small" th:href="@{/entries/new}">＋ Add proof</a>
+            </section>
+            <section class="record-list">
+                <div class="empty-state panel" th:if="${records.isEmpty()}">
+                    <span class="empty-illustration">◷</span>
+                    <h3>No matching proof yet.</h3>
+                    <p>Add a moment and attach your certificate or other evidence to see its details here.</p>
+                    <a class="button button-primary button-small" th:href="@{/entries/new}">Add proof</a>
+                </div>
+                <article class="record-card panel" th:each="record : ${records}">
+                    <div class="record-card-meta">
+                        <span class="category-pill" th:text="${record.categoryLabel()}">Project</span>
+                        <time th:text="${#temporals.format(record.eventDate(), 'dd MMM yyyy')}">Date</time>
+                    </div>
+                    <h2 th:text="${record.title()}">Achievement title</h2>
+                    <p class="record-context" th:if="${record.role() != null or record.location() != null}">
+                        <span th:if="${record.role()}" th:text="${record.role()}">Role</span>
+                        <span th:if="${record.role() != null and record.location() != null}"> · </span>
+                        <span th:if="${record.location()}" th:text="${record.location()}">Location</span>
+                    </p>
+                    <p class="record-description" th:if="${record.description()}" th:text="${record.description()}"></p>
+                    <p class="outcome-note" th:if="${record.outcome()}" th:text="|Outcome: ${record.outcome()}|"></p>
+                    <div class="tag-row" th:if="${!record.skills().isEmpty()}">
+                        <a class="skill-tag" th:each="skillName : ${record.skills()}"
+                           th:href="@{/records(skill=${skillName})}" th:text="${skillName}">Skill</a>
+                    </div>
+                    <div class="record-files" th:if="${!record.evidence().isEmpty()}">
+                        <h3>Attached proof</h3>
+                        <a class="evidence-link" th:each="file : ${record.evidence()}"
+                           th:href="@{/evidence/{id}(id=${file.id()})}">
+                            <span>↧</span>
+                            <span th:text="${file.originalName()}">certificate.pdf</span>
+                            <small th:text="${file.formattedSize()}">120 KB</small>
+                        </a>
+                    </div>
+                    <p class="record-no-files" th:if="${record.evidence().isEmpty()}">No file attached to this moment.</p>
+                </article>
+            </section>
+            <footer class="page-footer">Made for the work you're proud of. <span>RECHIVE · YOUR GROWTH VAULT</span></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>
